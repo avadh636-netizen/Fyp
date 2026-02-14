@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>For My Special One ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #1a1a1a; /* Dark theme se colors pop hote hain */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .card {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            color: white;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        h1 { font-size: 2.5em; margin-bottom: 20px; color: #ff4d6d; }
+        
+        .btn-group { display: flex; gap: 20px; justify-content: center; margin-top: 30px; }
+
+        button {
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        #yesBtn { background: #ff4d6d; color: white; box-shadow: 0 0 15px #ff4d6d; }
+        #noBtn { background: #444; color: #ccc; position: absolute; }
+
+        #successMessage { display: none; }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="card" id="mainCard">
+        <div id="ask">
+            <h1>Oye, Ek baat suno... ❤️</h1>
+            <p>Life ka debugging khatam nahi ho raha,<br>Kya tum mera permanent <b>Logic</b> banogi?</p>
+            <div class="btn-group">
+                <button id="yesBtn" onclick="celebrate()">Haan Ji!</button>
+                <button id="noBtn" onmouseover="moveNo()">Nahi</button>
+            </div>
+        </div>
+
+        <div id="successMessage">
+            <h1 style="font-size: 4em;">LOVE YOU! 😘</h1>
+            <p>Ab hum dono ka code hamesha <b>Compile</b> hoga!</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let hearts = [];
+
+        function moveNo() {
+            const btn = document.getElementById('noBtn');
+            btn.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+            btn.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+        }
+
+        class Heart {
+            constructor() {
+                this.x = canvas.width / 2;
+                this.y = canvas.height / 2;
+                this.size = Math.random() * 15 + 5;
+                this.speedX = Math.random() * 10 - 5;
+                this.speedY = Math.random() * 10 - 5;
+                this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                this.opacity = 1;
+            }
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.bezierCurveTo(this.x - this.size, this.y - this.size, this.x - this.size, this.y + this.size, this.x, this.y + this.size);
+                ctx.bezierCurveTo(this.x + this.size, this.y + this.size, this.x + this.size, this.y - this.size, this.x, this.y);
+                ctx.fill();
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.opacity -= 0.01;
+            }
+        }
+
+        function celebrate() {
+            document.getElementById('ask').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+            setInterval(() => {
+                for(let i=0; i<5; i++) hearts.push(new Heart());
+            }, 50);
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts.forEach((h, i) => {
+                h.update();
+                h.draw();
+                if(h.opacity <= 0) hearts.splice(i, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
